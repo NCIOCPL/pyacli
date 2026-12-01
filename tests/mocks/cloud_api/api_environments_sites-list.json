@@ -12,7 +12,8 @@
         "name": "site1",
         "label": "site1",
         "description": "Site 1",
-        "codebase_id": "13d225e3-70cd-4430-9866-e08c8ae02662"
+        "codebase_id": "13d225e3-70cd-4430-9866-e08c8ae02662",
+        "status": "ready"
     },
     {
         "_links": {
@@ -27,7 +28,8 @@
         "name": "site2",
         "label": "site2",
         "description": "Site 2",
-        "codebase_id": "13d225e3-70cd-4430-9866-e08c8ae02662"
+        "codebase_id": "13d225e3-70cd-4430-9866-e08c8ae02662",
+        "status": "ready"
     },
     {
         "_links": {
@@ -42,6 +44,8 @@
         "name": "site3",
         "label": "site3",
         "description": "Site 3",
-        "codebase_id": "13d225e3-70cd-4430-9866-e08c8ae02662"
+        "codebase_id": "13d225e3-70cd-4430-9866-e08c8ae02662",
+        "status": "marked-for-deletion",
+        "delete_at": "2026-12-09T17:38:20+00:00"
     }
 ]
