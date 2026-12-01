@@ -4,6 +4,8 @@ Cloud API module
 
 from pyacli.base_client import BaseAcliClient
 
+MEO_SITE_STATUS_READY = "ready"
+
 
 class CloudAPI(BaseAcliClient):
     """
@@ -183,21 +185,33 @@ class CloudAPI(BaseAcliClient):
 
     # Acquia MEO specific helper functions.
 
-    def _filter_sites(self, sites_list: dict, site_names: tuple):
+    def _filter_sites(
+        self,
+        sites_list: list[dict],
+        site_names: tuple[str, ...],
+        statuses: list[str] | None = None,
+    ):
         """
         A helper to the helper because get_meo_sites and get_meo_sites_installed
         use nearly identical logic.
 
-        :param sites_list: A JSON object returned by Acquia API with list of sites
-        :type sites_list: dict
+        :param sites_list: A list of site objects returned by the Acquia API
+        :type sites_list: list
 
-        :param site_names: Variable positional arguments representing MEO site names as strings.
-        :type site_names: string
+        :param site_names: MEO site names to include
+        :type site_names: tuple
+
+        :param statuses: Site statuses to include. An empty or omitted list includes every status.
+        :type statuses: list[str] or None
 
         :return: A list of site names and their corresponding IDs
         :rtype: dict
         """
-        sites = {site.get("name"): site.get("id") for site in sites_list}
+        sites = {
+            site.get("name"): site.get("id")
+            for site in sites_list
+            if not statuses or site.get("status") in statuses
+        }
         if len(site_names) > 0:
             sites = {
                 site_name: site_id
@@ -242,9 +256,10 @@ class CloudAPI(BaseAcliClient):
         self, codebase_id: str, environment_name: str, *site_names: str
     ):
         """
-        Returns site IDs and environment ID for the provided site names. Omitting site_names returns all sites.
+        Returns site IDs and the environment ID for ready sites installed on the given environment.
 
-        This returns the site IDs for sites only if already installed to the given environment.
+        Omitting site_names returns all ready sites. A requested name outside that set raises
+        ValueError.
 
         :param codebase_id: The codebase ID for the site instances
         :type codebase_id: string
@@ -265,7 +280,7 @@ class CloudAPI(BaseAcliClient):
             wait=False,
             verbose=False,
         )[0]
-        sites = self._filter_sites(sites_list, site_names)
+        sites = self._filter_sites(sites_list, site_names, [MEO_SITE_STATUS_READY])
 
         # Because many site-instance commands also need the environment ID we return it here so
         # you can get away with only running a single command.
